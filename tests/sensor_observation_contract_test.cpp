@@ -142,6 +142,39 @@ void UwbRoundtrip() {
           !output.elevation_valid() && output.metadata().receive_time_monotonic_ns() == 123 &&
           output.anchor_id() == output.tag_id() && output.metadata().frame_id() == "uwb_link" &&
           output.configuration_revision() == "uwb-convention-mount-v1", "UWB partial observation lost semantics");
+    Check(!output.position_xy_valid() && !output.position_z_valid() &&
+          output.position_source()==s::UWB_POSITION_SOURCE_UNSPECIFIED, "legacy UWB gained position validity");
+    input.mutable_position_m()->set_x(.37); input.mutable_position_m()->set_y(-.02);
+    input.set_position_xy_valid(true); input.set_position_source(s::UWB_POSITION_SOURCE_DEVICE_CARTESIAN);
+    Check(output.ParseFromString(input.SerializeAsString()) && output.position_xy_valid() && !output.position_z_valid() &&
+          output.position_m().x()==.37 && output.position_source()==s::UWB_POSITION_SOURCE_DEVICE_CARTESIAN,
+          "native XY validity/source lost");
+    // Freeze the previous ten-field reader, including field types and numbers.
+    google::protobuf::FileDescriptorProto file;
+    file.set_name("legacy_uwb.proto"); file.set_package("legacy_test"); file.set_syntax("proto3");
+    file.add_dependency(s::UwbObservation::descriptor()->file()->name());
+    file.add_dependency(s::ObservationMetadata::descriptor()->file()->name());
+    auto* old=file.add_message_type(); old->set_name("UwbObservation");
+    using F=google::protobuf::FieldDescriptorProto;
+    const char* names[]={"metadata","anchor_id","tag_id","range_m","azimuth_rad","elevation_rad",
+                         "range_valid","azimuth_valid","elevation_valid","configuration_revision"};
+    const F::Type types[]={F::TYPE_MESSAGE,F::TYPE_STRING,F::TYPE_STRING,F::TYPE_DOUBLE,F::TYPE_DOUBLE,F::TYPE_DOUBLE,
+                           F::TYPE_BOOL,F::TYPE_BOOL,F::TYPE_BOOL,F::TYPE_STRING};
+    for (int i=0;i<10;++i) {
+        const auto* current=s::UwbObservation::descriptor()->FindFieldByNumber(i+1);
+        Check(current && current->name()==names[i] && int(current->type())==types[i],"UWB legacy field changed");
+        auto* field=old->add_field(); field->set_name(names[i]); field->set_number(i+1); field->set_type(types[i]); field->set_label(F::LABEL_OPTIONAL);
+        if (!i) field->set_type_name(".openember.msgs.sensor.v1.ObservationMetadata");
+    }
+    google::protobuf::DescriptorPool pool(google::protobuf::DescriptorPool::generated_pool());
+    const auto* built=pool.BuildFile(file); Check(built,"legacy UWB descriptor");
+    google::protobuf::DynamicMessageFactory factory(&pool);
+    std::unique_ptr<google::protobuf::Message> legacy(factory.GetPrototype(built->message_type(0))->New());
+    Check(legacy->ParseFromString(input.SerializeAsString()),"old UWB reader rejected extensions");
+    s::UwbObservation restored;
+    Check(restored.ParseFromString(legacy->SerializeAsString()) && restored.position_xy_valid() &&
+          restored.position_m().y()==-.02 && restored.configuration_revision()==input.configuration_revision(),
+          "unknown-field UWB roundtrip lost position");
     Check(s::SENSOR_TYPE_UWB == 6 && s::SENSOR_TYPE_LIDAR == 5, "sensor enum changed");
 }
 

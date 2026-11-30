@@ -3,6 +3,7 @@ syntax = "proto3";
 package openember.msgs.sensor.v1;
 
 import "openember/msgs/sensor/v1/observation.proto";
+import "openember/msgs/sensor/v1/sensor.proto";
 
 option cc_enable_arenas = true;
 option go_package = "github.com/openember/openember-msgs/gen/go/openember/msgs/sensor/v1;sensorv1";
@@ -13,6 +14,12 @@ option java_package = "org.openember.msgs.sensor.v1";
 // Right-handed frame: X forward, Y left, Z up. Azimuth zero is +X, positive
 // towards +Y; elevation zero is the XY plane, positive towards +Z. These are
 // line-of-sight angles, NOT tag attitude. No implicit robot mounting transform.
+enum UwbPositionSource {
+  UWB_POSITION_SOURCE_UNSPECIFIED = 0;
+  UWB_POSITION_SOURCE_SPHERICAL = 1;
+  UWB_POSITION_SOURCE_DEVICE_CARTESIAN = 2;
+}
+
 message UwbObservation {
   ObservationMetadata metadata = 1;
   // IDs are scoped by role/device; identical strings do not imply self-ranging.
@@ -26,4 +33,10 @@ message UwbObservation {
   bool elevation_valid = 9;
   // Identifies angle-convention and mounting configuration used by the owner.
   string configuration_revision = 10;
+  // Same anchor origin/frame as the spherical channels. Native Cartesian
+  // results are not overwritten by a separate range/azimuth projection.
+  Vector3 position_m = 11;
+  bool position_xy_valid = 12;
+  bool position_z_valid = 13;
+  UwbPositionSource position_source = 14;
 }

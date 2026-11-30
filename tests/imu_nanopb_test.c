@@ -98,15 +98,21 @@ int main(void) {
         strcmp(fix_copy.clock_domain, fix.clock_domain) || fix_copy.receive_time_monotonic_ns != 42) return 27;
     openember_msgs_sensor_v1_UwbObservation uwb = openember_msgs_sensor_v1_UwbObservation_init_zero;
     openember_msgs_sensor_v1_UwbObservation uwb_copy = openember_msgs_sensor_v1_UwbObservation_init_zero;
-    if (uwb.range_valid || uwb.azimuth_valid || uwb.elevation_valid || sizeof(uwb.tag_id) != 64) return 28;
+    if (uwb.range_valid || uwb.azimuth_valid || uwb.elevation_valid || uwb.position_xy_valid || uwb.position_z_valid || sizeof(uwb.tag_id) != 64) return 28;
     strcpy(uwb.anchor_id, "5601"); strcpy(uwb.tag_id, "5601");
     uwb.range_m = .21; uwb.range_valid = true;
+    uwb.has_position_m = true; uwb.position_m.x = .37; uwb.position_m.y = -.02;
+    uwb.position_xy_valid = true;
+    uwb.position_source = openember_msgs_sensor_v1_UwbPositionSource_UWB_POSITION_SOURCE_DEVICE_CARTESIAN;
     stream = pb_ostream_from_buffer(bytes, sizeof(bytes));
     if (!pb_encode(&stream, openember_msgs_sensor_v1_UwbObservation_fields, &uwb)) return 29;
     input = pb_istream_from_buffer(bytes, stream.bytes_written);
     if (!pb_decode(&input, openember_msgs_sensor_v1_UwbObservation_fields, &uwb_copy)) return 30;
     if (!uwb_copy.range_valid || uwb_copy.azimuth_valid || uwb_copy.elevation_valid ||
-        uwb_copy.range_m != .21 || strcmp(uwb_copy.tag_id, "5601")) return 31;
+        uwb_copy.range_m != .21 || strcmp(uwb_copy.tag_id, "5601") ||
+        !uwb_copy.has_position_m || !uwb_copy.position_xy_valid || uwb_copy.position_z_valid ||
+        uwb_copy.position_m.x != .37 || uwb_copy.position_m.y != -.02 ||
+        uwb_copy.position_source != openember_msgs_sensor_v1_UwbPositionSource_UWB_POSITION_SOURCE_DEVICE_CARTESIAN) return 31;
     puts("bounded Nanopb sensor and power roundtrip passed");
     return 0;
 }
