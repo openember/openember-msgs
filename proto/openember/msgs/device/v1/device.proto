@@ -56,6 +56,15 @@ message DeviceState {
   string message = 5;
   repeated openember.msgs.common.v1.Metric metrics = 6;
   repeated openember.msgs.common.v1.KeyValue properties = 7;
+  // Explicit owner evidence; omitted legacy fields never prove sample readiness.
+  uint64 sample_sequence = 8;
+  uint64 sample_age_ms = 9;
+  bool sample_observed = 10;
+  bool sample_valid = 11;
+  bool communication_valid = 12;
+  uint64 communication_age_ms = 13;
+  bool observation_status_known = 14;
+  uint64 owner_start_time_unix_ns = 15;
 }
 
 message DeviceQuery {
@@ -70,4 +79,45 @@ message DeviceQueryResponse {
   openember.msgs.common.v1.Status status = 2;
   repeated DeviceInfo devices = 3;
   repeated DeviceState states = 4;
+  DeviceInventorySnapshot inventory = 5;
+}
+
+// Receiver-calculated check result. Readiness is evidence, not control authority.
+message DeviceCheck {
+  string module_id = 1;
+  string endpoint_id = 2;
+  string name = 3;
+  string owner = 4;
+  bool required = 5;
+  bool installed = 6;
+  bool enabled = 7;
+  // checking, available, waiting, missing, not_installed, disabled, stale, fault.
+  string state = 8;
+  string reason = 9;
+  bool observation_ready = 10;
+  bool arrival_observed = 11;
+  uint64 arrival_age_ms = 12;
+  bool progress_observed = 13;
+  uint64 progress_age_ms = 14;
+  string owner_session = 15;
+}
+message DeviceFeatureReadiness {
+  string name = 1;
+  bool observation_ready = 2;
+  repeated string blocked_by = 3;
+}
+message DeviceInventorySnapshot {
+  openember.msgs.common.v1.Header header = 1;
+  string manager_session = 2;
+  bool online = 3;
+  uint32 stale_after_ms = 4;
+  string model = 5;
+  string robot_sn = 6;
+  string config_revision = 7;
+  bool configured = 8;
+  repeated DeviceCheck devices = 9;
+  repeated DeviceFeatureReadiness features = 10;
+  bool initial_check_complete = 11;
+  bool required_devices_ready = 12;
+  string purpose = 13;
 }
