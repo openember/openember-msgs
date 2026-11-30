@@ -2,6 +2,7 @@
 #include "openember/msgs/sensor/v1/camera.pb.h"
 #include "openember/msgs/sensor/v1/point_cloud.pb.h"
 #include "openember/msgs/sensor/v1/lidar.pb.h"
+#include "openember/msgs/sensor/v1/uwb.pb.h"
 #include <google/protobuf/descriptor.pb.h>
 #include <google/protobuf/dynamic_message.h>
 #include <cmath>
@@ -124,7 +125,27 @@ void ObservationRoundtrip() {
           rays.intensities_size() == 0, "scan missing-return values or optional intensity changed");
 }
 
+void UwbRoundtrip() {
+    s::UwbObservation input;
+    Check(!input.range_valid() && !input.azimuth_valid() && !input.elevation_valid(),
+          "empty UWB sample silently became valid");
+    auto* meta = input.mutable_metadata();
+    meta->set_sensor_id("uwb0"); meta->set_stream_id("tag-5601"); meta->set_frame_id("uwb_link");
+    meta->set_sequence(7); meta->set_clock_domain("host-session"); meta->set_receive_time_monotonic_ns(123);
+    input.set_anchor_id("5601"); input.set_tag_id("5601"); // IDs may use distinct namespaces.
+    input.set_range_m(.21); input.set_azimuth_rad(164 * 3.14159265358979323846 / 180);
+    input.set_range_valid(true); input.set_azimuth_valid(true);
+    input.set_configuration_revision("uwb-convention-mount-v1");
+    s::UwbObservation output;
+    Check(output.ParseFromString(input.SerializeAsString()) && output.range_m() == .21 &&
+          output.azimuth_rad() == input.azimuth_rad() && output.range_valid() && output.azimuth_valid() &&
+          !output.elevation_valid() && output.metadata().receive_time_monotonic_ns() == 123 &&
+          output.anchor_id() == output.tag_id() && output.metadata().frame_id() == "uwb_link" &&
+          output.configuration_revision() == "uwb-convention-mount-v1", "UWB partial observation lost semantics");
+    Check(s::SENSOR_TYPE_UWB == 6 && s::SENSOR_TYPE_LIDAR == 5, "sensor enum changed");
+}
+
 int main() {
-    try { GnssCompatibility(); ObservationRoundtrip(); return 0; }
+    try { GnssCompatibility(); ObservationRoundtrip(); UwbRoundtrip(); return 0; }
     catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 }

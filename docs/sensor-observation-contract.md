@@ -2,6 +2,8 @@
 
 本轮定义 GNSS、相机、激光雷达的最小观测数据，不增加配置 RPC、驱动或视频服务栈。参考 ROS2 字段语义，但使用 OpenEmber Protobuf，不是 ROS wire 兼容协议。
 
+UWB 距离/方位/仰角观测及公共坐标约定见 [UWB 相对观测](uwb-observation-contract.md)，同样复用 ObservationMetadata，不包含跟随控制。
+
 ## 设备与数据流
 
 复用 `device.v1.DeviceInfo` 和 `sensor.v1.SensorStatus`，不再定义另一套设备目录。`sensor_id` 对应 `DeviceInfo.device_id`，由部署/驱动提供稳定标识，不使用数组下标或硬编码路径。SensorType 追加 CAMERA=4、LIDAR=5，旧枚举编号不变。没有驱动时，不能把协议类型当作已发现设备。

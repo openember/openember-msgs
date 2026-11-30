@@ -9,7 +9,7 @@ option go_package = "github.com/openember/openember-msgs/gen/go/openember/msgs/s
 option java_multiple_files = true;
 option java_package = "org.openember.msgs.sensor.v1";
 
-// Shared metadata for new image/scan/cloud observations. Existing IMU and GNSS
+// Shared metadata for new image/scan/cloud/UWB observations. Existing IMU and GNSS
 // retain their wire layouts. No implicit transform or synchronization is provided.
 message ObservationMetadata {
   openember.msgs.common.v1.Header header = 1;

@@ -148,6 +148,9 @@ openember.msgs.sensor.v1.PointCloud.fields max_count:16
 openember.msgs.sensor.v1.PointCloud.data type:FT_CALLBACK
 openember.msgs.sensor.v1.LaserScan.ranges_m type:FT_CALLBACK
 openember.msgs.sensor.v1.LaserScan.intensities type:FT_CALLBACK
+openember.msgs.sensor.v1.UwbObservation.anchor_id max_size:64
+openember.msgs.sensor.v1.UwbObservation.tag_id max_size:64
+openember.msgs.sensor.v1.UwbObservation.configuration_revision max_size:64
 openember.msgs.sensor.v1.SensorStatus.sensor_id max_size:64
 openember.msgs.sensor.v1.SensorStatus.message max_size:160
 openember.msgs.sensor.v1.SensorStatus.metrics max_count:16

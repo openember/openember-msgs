@@ -30,6 +30,7 @@ enum SensorType {
   SENSOR_TYPE_GNSS = 3;
   SENSOR_TYPE_CAMERA = 4;
   SENSOR_TYPE_LIDAR = 5;
+  SENSOR_TYPE_UWB = 6;
 }
 
 enum SensorAvailability {

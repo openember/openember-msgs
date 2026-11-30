@@ -25,6 +25,7 @@ set(OPENEMBER_MSGS_PROTO_FILES
     "openember/msgs/sensor/v1/camera.proto"
     "openember/msgs/sensor/v1/point_cloud.proto"
     "openember/msgs/sensor/v1/lidar.proto"
+    "openember/msgs/sensor/v1/uwb.proto"
     "openember/msgs/actuator/v1/actuator.proto"
     "openember/msgs/actuator/v2/actuator.proto"
     "openember/msgs/motion/v1/motion.proto"

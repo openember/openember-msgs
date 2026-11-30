@@ -42,6 +42,7 @@ proto/openember/msgs/host/v1
 - `device/v1`：面向 LPIO 的设备信息与设备状态。
 - `runtime/v1`：面向 launch manager 的进程启动、停止、事件与完整状态快照消息。
 - `sensor/v1`：IMU、温度、GNSS，以及图像、标定、二维扫描和点云基础观测；见[传感器观测契约](docs/sensor-observation-contract.md)。
+- UWB 距离、方位角和仰角消息及 ROS 坐标约定见 [UWB 观测契约](docs/uwb-observation-contract.md)，不包含跟随控制。
 - `actuator/v1`：关节控制器命令、状态与执行器健康状态。
 - `actuator/v2`：独立版本的关节目标、控制权管理、能力与逐关节反馈；见 [关节控制契约](docs/actuator-control-contract.md)。核心已有离线校验和 HI 会话适配，现有网络端点仍使用 v1。
 - `power/v1`：电池、电源状态与电源控制命令。

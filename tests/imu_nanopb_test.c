@@ -2,6 +2,7 @@
 #include "openember/msgs/sensor/v1/camera.pb.h"
 #include "openember/msgs/sensor/v1/lidar.pb.h"
 #include "openember/msgs/sensor/v1/point_cloud.pb.h"
+#include "openember/msgs/sensor/v1/uwb.pb.h"
 #include "openember/msgs/power/v1/power.pb.h"
 #include <pb_encode.h>
 #include <pb_decode.h>
@@ -95,6 +96,17 @@ int main(void) {
     if (!fix_copy.position_valid || fix_copy.altitude_valid || fix_copy.latitude_deg != 0 ||
         fix_copy.position_covariance_m2_count != 9 || fix_copy.position_covariance_m2[8] != .04 ||
         strcmp(fix_copy.clock_domain, fix.clock_domain) || fix_copy.receive_time_monotonic_ns != 42) return 27;
+    openember_msgs_sensor_v1_UwbObservation uwb = openember_msgs_sensor_v1_UwbObservation_init_zero;
+    openember_msgs_sensor_v1_UwbObservation uwb_copy = openember_msgs_sensor_v1_UwbObservation_init_zero;
+    if (uwb.range_valid || uwb.azimuth_valid || uwb.elevation_valid || sizeof(uwb.tag_id) != 64) return 28;
+    strcpy(uwb.anchor_id, "5601"); strcpy(uwb.tag_id, "5601");
+    uwb.range_m = .21; uwb.range_valid = true;
+    stream = pb_ostream_from_buffer(bytes, sizeof(bytes));
+    if (!pb_encode(&stream, openember_msgs_sensor_v1_UwbObservation_fields, &uwb)) return 29;
+    input = pb_istream_from_buffer(bytes, stream.bytes_written);
+    if (!pb_decode(&input, openember_msgs_sensor_v1_UwbObservation_fields, &uwb_copy)) return 30;
+    if (!uwb_copy.range_valid || uwb_copy.azimuth_valid || uwb_copy.elevation_valid ||
+        uwb_copy.range_m != .21 || strcmp(uwb_copy.tag_id, "5601")) return 31;
     puts("bounded Nanopb sensor and power roundtrip passed");
     return 0;
 }
