@@ -1,0 +1,108 @@
+syntax = "proto3";
+package openember.msgs.board.v1;
+import "openember/msgs/common/v1/common.proto";
+
+// Independent section observations. Unknown is never inferred from defaults.
+message Observation {
+  bool valid = 1;
+  string error = 2;
+  uint64 sampled_unix_ms = 3;
+}
+message GpioLine {
+  string id = 1;
+  string label = 2;
+  string chip = 3;
+  uint32 line = 4;
+  bool active_high = 5;
+  bool default_on = 6;
+  bool owned = 7;
+  bool value_valid = 8;
+  bool on = 9;
+  string error = 10;
+}
+message GpioState {
+  Observation observation = 1;
+  repeated GpioLine lines = 2;
+}
+message DeviceUser {
+  uint32 pid = 1;
+  string command = 2;
+}
+message SerialPort {
+  string id = 1;
+  string label = 2;
+  string device = 3;
+  bool exists = 4;
+  string mode = 5;
+  bool readable = 6;
+  bool writable = 7;
+  repeated DeviceUser users = 8;
+  // A restricted /proc scan cannot establish that an unobserved port is idle.
+  bool users_complete = 9;
+}
+message SerialState {
+  Observation observation = 1;
+  repeated SerialPort ports = 2;
+}
+message UsbDevice {
+  string name = 1;
+  string product = 2;
+  string vendor_id = 3;
+  string product_id = 4;
+  string speed_mbps = 5;
+  string serial = 6;
+}
+message UsbState {
+  Observation observation = 1;
+  repeated UsbDevice devices = 2;
+}
+message StorageDevice {
+  string path = 1;
+  string type = 2;
+  uint64 size_bytes = 3;
+  string model = 4;
+  string serial = 5;
+  string transport = 6;
+  string filesystem = 7;
+  string mount_point = 8;
+  bool usage_valid = 9;
+  uint64 total_bytes = 10;
+  uint64 used_bytes = 11;
+  uint64 available_bytes = 12;
+  double usage_ratio = 13;
+  bool usb = 14;
+}
+message StorageState {
+  Observation observation = 1;
+  repeated StorageDevice devices = 2;
+}
+message BoardStateSnapshot {
+  openember.msgs.common.v1.Header header = 1;
+  string host_id = 2;
+  string board_id = 3;
+  bool online = 4;
+  uint32 stale_after_ms = 5;
+  GpioState gpio = 6;
+  SerialState serial = 7;
+  UsbState usb = 8;
+  StorageState storage = 9;
+}
+// Private local RPC; token is never forwarded to browsers or logged.
+message BoardRequest {
+  string token = 1;
+  string operation = 2;
+  string request_id = 3;
+  string service_instance = 4;
+  uint64 expires_monotonic_ns = 5;
+  string actor = 6;
+  string gpio_id = 7;
+  bool on = 8;
+  string section = 9;
+}
+message BoardReply {
+  string request_id = 1;
+  string state = 2;
+  string message = 3;
+  string service_instance = 4;
+  BoardStateSnapshot snapshot = 5;
+}

@@ -32,6 +32,7 @@ set(OPENEMBER_MSGS_PROTO_FILES
     "openember/msgs/power/v1/power.proto"
     "openember/msgs/geometry/v1/geometry.proto"
     "openember/msgs/host/v1/host.proto"
+    "openember/msgs/board/v1/board.proto"
     "openember/msgs/network/v1/network.proto"
 )
 
@@ -51,6 +52,7 @@ set_property(TARGET openember_msgs_proto PROPERTY OPENEMBER_DEVICE_CONTRACT_VERS
 set_property(TARGET openember_msgs_proto PROPERTY OPENEMBER_UWB_CONTRACT_VERSION 2)
 set_property(TARGET openember_msgs_proto PROPERTY OPENEMBER_NETWORK_CONTRACT_VERSION 2)
 set_property(TARGET openember_msgs_proto PROPERTY OPENEMBER_HOST_CONTRACT_VERSION 2)
+set_property(TARGET openember_msgs_proto PROPERTY OPENEMBER_BOARD_CONTRACT_VERSION 1)
 set_property(TARGET openember_msgs_proto PROPERTY OPENEMBER_SYSTEM_CONTRACT_VERSION 1)
 set_property(TARGET openember_msgs_proto PROPERTY OPENEMBER_MOTION_CONTRACT_VERSION 1)
 set_property(TARGET openember_msgs_proto PROPERTY OPENEMBER_ALERTS_CONTRACT_VERSION 1)
@@ -106,6 +108,7 @@ if(OPENEMBER_MSGS_BUILD_CPP)
     set_property(TARGET openember_msgs_cpp PROPERTY OPENEMBER_UWB_CONTRACT_VERSION 2)
     set_property(TARGET openember_msgs_cpp PROPERTY OPENEMBER_NETWORK_CONTRACT_VERSION 2)
     set_property(TARGET openember_msgs_cpp PROPERTY OPENEMBER_HOST_CONTRACT_VERSION 2)
+    set_property(TARGET openember_msgs_cpp PROPERTY OPENEMBER_BOARD_CONTRACT_VERSION 1)
     set_property(TARGET openember_msgs_cpp PROPERTY OPENEMBER_SYSTEM_CONTRACT_VERSION 1)
     set_property(TARGET openember_msgs_cpp PROPERTY OPENEMBER_MOTION_CONTRACT_VERSION 1)
     set_property(TARGET openember_msgs_cpp PROPERTY OPENEMBER_ALERTS_CONTRACT_VERSION 1)
