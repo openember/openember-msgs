@@ -28,6 +28,7 @@ proto/openember/msgs/actuator/v1
 proto/openember/msgs/actuator/v2
 proto/openember/msgs/power/v1
 proto/openember/msgs/geometry/v1
+proto/openember/msgs/navigation/v1
 proto/openember/msgs/host/v1
 ```
 
@@ -46,7 +47,8 @@ proto/openember/msgs/host/v1
 - `actuator/v1`：关节控制器命令、状态与执行器健康状态。
 - `actuator/v2`：独立版本的关节目标、控制权管理、能力与逐关节反馈；见 [关节控制契约](docs/actuator-control-contract.md)。核心已有离线校验和 HI 会话适配，现有网络端点仍使用 v1。
 - `power/v1`：电池、电源状态与电源控制命令。
-- `geometry/v1`：平面位姿与速度，例如 `Pose2D`、`Twist2D`（宿主机仿真 / teleop 示例）。
+- `geometry/v1`：保留二维演示类型，增加三维位姿、速度、协方差及单条坐标变换。
+- `navigation/v1`：通用 `Odometry` 状态估计消息；时间、坐标系、参考会话和有效性见[里程计与坐标变换契约](docs/odometry-contract.md)。尚不包含估计器或坐标树运行时。
 - `host/v1`：主机资源快照，例如 CPU / 内存 / 磁盘占用（`HostResourceSnapshot`）。
 
 ## Zenoh Key 约定
@@ -120,7 +122,7 @@ IMU 新增姿态、逐通道有效性及接收时钟域，保持原字段 wire �
 
 电源消息追加逐字段有效性、接入状态是否已知、接收时间与时钟域；见 [电源契约](docs/power-contract.md)。
 
-本仓库定义核心运行时消息和传感器、执行器、电源基础消息。相机与 LiDAR 现有最小观测 schema，GNSS 保留旧 wire 布局并追加有效性、时间域及高度基准；本轮不包含驱动、视频传输或设备控制。Radar、Audio、导航、视觉推理和 Agent 等高层业务协议待明确需求后再增加。
+本仓库定义核心运行时消息和传感器、执行器、电源、里程计基础消息。相机与 LiDAR 现有最小观测 schema，GNSS 保留旧 wire 布局并追加有效性、时间域及高度基准；本轮不包含驱动、视频传输或设备控制。Radar、Audio、路径规划与导航任务、视觉推理和 Agent 等高层业务协议待明确需求后再增加。
 
 - [Alerts v1: structured events, full state and heartbeat](docs/alerts-contract.md)
 

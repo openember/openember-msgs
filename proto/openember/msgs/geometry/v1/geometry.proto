@@ -25,3 +25,102 @@ message Twist2D {
   double linear_x = 3;
   double angular_z = 4;
 }
+
+// New 3D types are independent of the legacy sensor.v1 types. SI units,
+// right-handed frames; body axes are X forward, Y left, Z up.
+message Vector3 {
+  double x = 1;
+  double y = 2;
+  double z = 3;
+}
+
+// Unit quaternion R_parent_child: v_parent = R(q) * v_child.
+// Named components, not an array. All-zero is invalid, not identity.
+message Quaternion {
+  double w = 1;
+  double x = 2;
+  double y = 3;
+  double z = 4;
+}
+
+message Pose3D {
+  Vector3 position_m = 1;
+  Quaternion orientation = 2;
+}
+
+// Both vectors are expressed at the child origin in the child frame.
+message Twist3D {
+  Vector3 linear_mps = 1;
+  Vector3 angular_radps = 2;
+}
+
+message PoseWithCovariance {
+  Pose3D pose = 1;
+  // Row-major 6x6 over (x,y,z,rotation-X,rotation-Y,rotation-Z), fixed parent
+  // axes. Finite, symmetric, positive semidefinite; mixed SI units.
+  repeated double covariance = 2;
+  // False requires an empty array. True requires exactly 36 entries and both
+  // position_valid and orientation_valid. Unknown is not zero uncertainty.
+  bool covariance_valid = 3;
+  // Each flag covers a complete 3D channel and requires its submessage.
+  bool position_valid = 4;
+  bool orientation_valid = 5;
+}
+
+message TwistWithCovariance {
+  Twist3D twist = 1;
+  // Row-major 6x6 over (vx,vy,vz,wx,wy,wz), expressed in child axes.
+  repeated double covariance = 2;
+  // Same unknown/length rules as PoseWithCovariance; true requires both flags.
+  bool covariance_valid = 3;
+  bool linear_valid = 4;
+  bool angular_valid = 5;
+}
+
+message Transform3D {
+  // p_parent = R(rotation) * p_child + translation_m.
+  Vector3 translation_m = 1;
+  Quaternion rotation = 2;
+}
+
+// Shared context for a pose/velocity estimate or a single transform edge.
+// This is not physical sensor ObservationMetadata and does not imply a TF tree.
+message FrameSampleMetadata {
+  // Publisher identity, publication sequence and publication UTC.
+  openember.msgs.common.v1.Header header = 1;
+  // Stable, deployment-scoped estimate/transform source, e.g. wheel or local.
+  string source_id = 2;
+  // New on initialization, reset, origin/frame changes or time rewind. A
+  // publication restart also uses a new reference_session; never join epochs.
+  string reference_session = 3;
+  // Original estimate/edge sequence, starting at 1. Re-publication retains this
+  // sequence, sample times and state, even when the publication header changes.
+  uint64 sequence = 4;
+  // Required, distinct frame names without a leading slash.
+  string frame_id = 5;
+  string child_frame_id = 6;
+  // Time the estimate/transform describes, not send/receive or latest-input
+  // time. Nonzero requires sample_clock_domain; 0 means unavailable.
+  uint64 sample_time_monotonic_ns = 7;
+  string sample_clock_domain = 8;
+  // Optional UTC for that same state instant; 0 means unknown, never restamp.
+  uint64 sample_time_unix_ns = 9;
+  // Dynamic streams: 1..60000, measured by the consumer's local receive clock
+  // for BOTH arrival and sample progress. Not a cross-host clock subtraction.
+  // Static transforms use 0. Dynamic streams require a known sample instant and
+  // advancing sequence/time. This does not certify freshness of estimator inputs.
+  uint32 stale_after_ms = 10;
+}
+
+// One parent->child edge. At most one selected authority per edge; conflicting
+// sources must not overwrite one another by arrival order.
+message TransformStamped {
+  FrameSampleMetadata metadata = 1;
+  Transform3D transform = 2;
+  bool transform_valid = 3;
+  // False: time-varying edge. True: explicit calibrated/static edge, retained
+  // by a consumer only under an explicit static-configuration lifecycle.
+  // Missing dynamic data must never be promoted to static/identity.
+  bool is_static = 4;
+  string configuration_revision = 5;
+}

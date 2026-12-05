@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package openember.msgs.navigation.v1;
+
+import "openember/msgs/geometry/v1/geometry.proto";
+
+option cc_enable_arenas = true;
+option go_package = "github.com/openember/openember-msgs/gen/go/openember/msgs/navigation/v1;navigationv1";
+option java_multiple_files = true;
+option java_package = "org.openember.msgs.navigation.v1";
+
+enum OdometryStatus {
+  ODOMETRY_STATUS_UNSPECIFIED = 0;
+  // INITIALIZING/LOST cannot mark retained historical channels as current/valid.
+  ODOMETRY_STATUS_INITIALIZING = 1;
+  ODOMETRY_STATUS_TRACKING = 2;
+  ODOMETRY_STATUS_DEGRADED = 3;
+  // State propagated without a new measurement correction. Not fresh sensing.
+  ODOMETRY_STATUS_PREDICTING = 4;
+  ODOMETRY_STATUS_LOST = 5;
+}
+
+// Estimated motion of child_frame_id relative to frame_id. This is an
+// observation, never a velocity command, motion permit or localization reset.
+message Odometry {
+  openember.msgs.geometry.v1.FrameSampleMetadata metadata = 1;
+  // Position and orientation of the child origin/frame, in parent axes.
+  openember.msgs.geometry.v1.PoseWithCovariance pose = 2;
+  // Linear/angular velocity at the child origin, expressed in CHILD axes.
+  openember.msgs.geometry.v1.TwistWithCovariance twist = 3;
+  // Unknown/default status is not a usable tracking estimate. Channel flags
+  // remain authoritative; status alone never supplies missing pose or twist.
+  OdometryStatus status = 4;
+  string configuration_revision = 5;
+}

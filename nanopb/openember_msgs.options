@@ -199,6 +199,17 @@ openember.msgs.power.v1.PowerControlResult.message max_size:256
 openember.msgs.geometry.v1.Pose2D.frame_id max_size:64
 openember.msgs.geometry.v1.Twist2D.frame_id max_size:64
 
+# 3D geometry/odometry: covariance is always empty or a complete 6x6 matrix.
+openember.msgs.geometry.v1.PoseWithCovariance.covariance max_count:36
+openember.msgs.geometry.v1.TwistWithCovariance.covariance max_count:36
+openember.msgs.geometry.v1.FrameSampleMetadata.source_id max_size:64
+openember.msgs.geometry.v1.FrameSampleMetadata.reference_session max_size:128
+openember.msgs.geometry.v1.FrameSampleMetadata.frame_id max_size:64
+openember.msgs.geometry.v1.FrameSampleMetadata.child_frame_id max_size:64
+openember.msgs.geometry.v1.FrameSampleMetadata.sample_clock_domain max_size:128
+openember.msgs.geometry.v1.TransformStamped.configuration_revision max_size:128
+openember.msgs.navigation.v1.Odometry.configuration_revision max_size:128
+
 openember.msgs.host.v1.CpuStats.core_usage_ratio max_count:128
 openember.msgs.host.v1.DiskUsage.mount_point max_size:128
 openember.msgs.host.v1.DiskUsage.filesystem max_size:64

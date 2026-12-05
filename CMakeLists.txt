@@ -31,6 +31,7 @@ set(OPENEMBER_MSGS_PROTO_FILES
     "openember/msgs/motion/v1/motion.proto"
     "openember/msgs/power/v1/power.proto"
     "openember/msgs/geometry/v1/geometry.proto"
+    "openember/msgs/navigation/v1/odometry.proto"
     "openember/msgs/host/v1/host.proto"
     "openember/msgs/board/v1/board.proto"
     "openember/msgs/network/v1/network.proto"
@@ -61,6 +62,9 @@ set_property(TARGET openember_msgs_proto PROPERTY OPENEMBER_IMU_CONTROL_CONTRACT
 set_property(TARGET openember_msgs_proto PROPERTY OPENEMBER_POWER_CONTROL_CONTRACT_VERSION 2)
 set_property(TARGET openember_msgs_proto PROPERTY OPENEMBER_ACTUATOR_CONTRACT_VERSION 2)
 set_property(TARGET openember_msgs_proto PROPERTY OPENEMBER_PROTO_ROOT "${OPENEMBER_MSGS_PROTO_ROOT}")
+foreach(_contract GEOMETRY ODOMETRY TRANSFORM)
+    set_property(TARGET openember_msgs_proto PROPERTY OPENEMBER_${_contract}_CONTRACT_VERSION 1)
+endforeach()
 
 if(OPENEMBER_MSGS_BUILD_CPP)
     find_package(Protobuf REQUIRED)
@@ -104,6 +108,9 @@ if(OPENEMBER_MSGS_BUILD_CPP)
         ${OPENEMBER_MSGS_GENERATED_HDRS}
     )
     add_library(openember::msgs_cpp ALIAS openember_msgs_cpp)
+    foreach(_contract GEOMETRY ODOMETRY TRANSFORM)
+        set_property(TARGET openember_msgs_cpp PROPERTY OPENEMBER_${_contract}_CONTRACT_VERSION 1)
+    endforeach()
     set_property(TARGET openember_msgs_cpp PROPERTY OPENEMBER_DEVICE_CONTRACT_VERSION 2)
     set_property(TARGET openember_msgs_cpp PROPERTY OPENEMBER_UWB_CONTRACT_VERSION 2)
     set_property(TARGET openember_msgs_cpp PROPERTY OPENEMBER_NETWORK_CONTRACT_VERSION 2)
@@ -130,6 +137,10 @@ if(OPENEMBER_MSGS_BUILD_TESTS)
         message(FATAL_ERROR "Protocol tests require OPENEMBER_MSGS_BUILD_CPP=ON")
     endif()
     enable_testing()
+    add_executable(odometry_contract_test tests/odometry_contract_test.cpp)
+    target_compile_features(odometry_contract_test PRIVATE cxx_std_17)
+    target_link_libraries(odometry_contract_test PRIVATE openember::msgs_cpp)
+    add_test(NAME odometry_wire_contract COMMAND odometry_contract_test)
     add_executable(device_contract_test tests/device_contract_test.cpp)
     target_compile_features(device_contract_test PRIVATE cxx_std_17)
     target_link_libraries(device_contract_test PRIVATE openember::msgs_cpp)
@@ -167,6 +178,11 @@ if(OPENEMBER_MSGS_BUILD_TESTS)
             COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/nanopb_roundtrip.py"
                 "${OPENEMBER_MSGS_NANOPB_ROOT}" "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_C_COMPILER}")
         set_tests_properties(imu_nanopb_roundtrip PROPERTIES TIMEOUT 30)
+        add_test(NAME odometry_nanopb_roundtrip
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/odometry_nanopb_roundtrip.py"
+                "${OPENEMBER_MSGS_NANOPB_ROOT}" "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_C_COMPILER}"
+                "$<TARGET_FILE:odometry_contract_test>")
+        set_tests_properties(odometry_nanopb_roundtrip PROPERTIES TIMEOUT 30)
     endif()
 endif()
 
